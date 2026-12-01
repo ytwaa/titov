@@ -1,0 +1,35 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} — Учёт личных трат</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Учёт личных трат</h1>
+    <nav>
+      <a href="/">Главная</a>
+      <a href="/about">О проекте</a>
+      {{if .LoggedIn}}
+      <a href="/expenses">Траты</a>
+      <a href="/stats">Статистика</a>
+      <a href="/export">Экспорт</a>
+      <form method="post" action="/logout">
+        <button class="linkish" type="submit">Выход</button>
+      </form>
+      {{else}}
+      <a href="/login">Вход</a>
+      <a href="/register">Регистрация</a>
+      {{end}}
+    </nav>
+  </header>
+  <main>
+    {{block "content" .}}{{end}}
+  </main>
+  <footer>Учебный проект, 2 курс. Данные хранятся в SQLite.</footer>
+</body>
+</html>
+{{end}}

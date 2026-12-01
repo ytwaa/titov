@@ -1,0 +1,27 @@
+{{define "content"}}
+<section class="card">
+  <h2>Изменить трату</h2>
+  {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+  <form method="post" action="/expenses/{{.Expense.ID}}/edit">
+    <label>Сумма
+      <input type="text" name="amount" inputmode="decimal" value="{{.Form.Amount}}">
+    </label>
+    <label>Категория
+      <select name="category_id">
+        <option value="">Выберите категорию</option>
+        {{range .Categories}}
+        <option value="{{.ID}}" {{if eq .ID $.Form.CategoryID}}selected{{end}}>{{.Name}}</option>
+        {{end}}
+      </select>
+    </label>
+    <label>Описание
+      <input type="text" name="description" value="{{.Form.Description}}">
+    </label>
+    <label>Дата
+      <input type="text" name="date" placeholder="ГГГГ-ММ-ДД" value="{{.Form.Date}}">
+    </label>
+    <button type="submit">Сохранить</button>
+    <a href="/expenses">Отмена</a>
+  </form>
+</section>
+{{end}}

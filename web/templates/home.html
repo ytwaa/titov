@@ -1,0 +1,11 @@
+{{define "content"}}
+<section class="card">
+  <h2>Добро пожаловать</h2>
+  <p>Это учёт личных трат. Добавляйте расходы и смотрите их список.</p>
+  {{if .LoggedIn}}
+  <p><a href="/expenses">Перейти к тратам</a></p>
+  {{else}}
+  <p><a href="/register">Регистрация</a> или <a href="/login">вход</a>.</p>
+  {{end}}
+</section>
+{{end}}

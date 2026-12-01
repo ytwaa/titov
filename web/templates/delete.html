@@ -1,0 +1,11 @@
+{{define "content"}}
+<section class="card">
+  <h2>Удалить трату?</h2>
+  <p>{{.Expense.Date.Format "02.01.2006"}} — {{.Expense.CategoryName}} — {{.Expense.Description}} — {{printf "%.2f" .Expense.Amount}} ₽</p>
+  <p>Запись исчезнет из списка. Это действие нужно подтвердить кнопкой, а не просто открытием страницы.</p>
+  <form method="post" action="/expenses/{{.Expense.ID}}/delete">
+    <button type="submit">Удалить</button>
+    <a href="/expenses">Отмена</a>
+  </form>
+</section>
+{{end}}

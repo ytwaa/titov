@@ -1,0 +1,91 @@
+{{define "content"}}
+<section class="card">
+  <h2>Статистика</h2>
+  <p class="muted">Суммы считает база. Эта страница только рисует ответ.</p>
+  <form class="filters" method="get" action="/stats">
+    <label>Категории с
+      <input type="date" name="from" value="{{.From}}">
+    </label>
+    <label>по
+      <input type="date" name="to" value="{{.To}}">
+    </label>
+    <label>Год для месяцев
+      <input type="number" name="year" min="2000" max="2100" value="{{.Year}}">
+    </label>
+    <button type="submit">Показать</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>По категориям</h2>
+  <p id="category-empty" class="muted" hidden>Нет трат за выбранный период.</p>
+  <canvas id="by-category"></canvas>
+</section>
+
+<section class="card">
+  <h2>По месяцам</h2>
+  <canvas id="by-month"></canvas>
+</section>
+
+<div id="stats" hidden data-from="{{.From}}" data-to="{{.To}}" data-year="{{.Year}}"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<script>
+const stats = document.getElementById("stats");
+const from = stats.dataset.from;
+const to = stats.dataset.to;
+const year = stats.dataset.year;
+const colors = ["#1f4e79", "#2e8b57", "#d97706", "#9b1c1c", "#6d28d9", "#0f766e", "#b45309", "#374151"];
+const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+
+function loadJSON(url) {
+  return fetch(url).then(function (response) {
+    if (!response.ok) {
+      throw new Error("статистика недоступна");
+    }
+    return response.json();
+  });
+}
+
+loadJSON("/api/stats/by-category?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to))
+  .then(function (rows) {
+    if (!rows.length) {
+      document.getElementById("category-empty").hidden = false;
+      document.getElementById("by-category").hidden = true;
+      return;
+    }
+    new Chart(document.getElementById("by-category"), {
+      type: "pie",
+      data: {
+        labels: rows.map(function (row) { return row.category; }),
+        datasets: [{
+          data: rows.map(function (row) { return row.total; }),
+          backgroundColor: rows.map(function (_, index) { return colors[index % colors.length]; })
+        }]
+      }
+    });
+  })
+  .catch(function () {
+    document.getElementById("category-empty").hidden = false;
+    document.getElementById("category-empty").textContent = "Не удалось загрузить диаграмму.";
+  });
+
+loadJSON("/api/stats/by-month?year=" + encodeURIComponent(year))
+  .then(function (rows) {
+    new Chart(document.getElementById("by-month"), {
+      type: "bar",
+      data: {
+        labels: rows.map(function (row) { return monthNames[row.month - 1]; }),
+        datasets: [{
+          label: "Сумма",
+          data: rows.map(function (row) { return row.total; }),
+          backgroundColor: "#1f4e79"
+        }]
+      },
+      options: { scales: { y: { beginAtZero: true } } }
+    });
+  })
+  .catch(function () {
+    document.getElementById("by-month").insertAdjacentText("beforebegin", "Не удалось загрузить диаграмму.");
+  });
+</script>
+{{end}}

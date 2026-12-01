@@ -1,0 +1,87 @@
+{{define "content"}}
+<section class="card">
+  <h2>Новая трата</h2>
+  {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+  <form method="post" action="/expenses">
+    <label>Сумма
+      <input type="text" name="amount" inputmode="decimal" value="{{.Form.Amount}}">
+    </label>
+    <label>Категория
+      <select name="category_id">
+        <option value="">Выберите категорию</option>
+        {{range .Categories}}
+        <option value="{{.ID}}" {{if eq .ID $.Form.CategoryID}}selected{{end}}>{{.Name}}</option>
+        {{end}}
+      </select>
+    </label>
+    <label>Описание
+      <input type="text" name="description" value="{{.Form.Description}}">
+    </label>
+    <label>Дата
+      <input type="text" name="date" placeholder="ГГГГ-ММ-ДД" value="{{.Form.Date}}">
+    </label>
+    <button type="submit">Добавить</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Фильтр</h2>
+  <form class="filters" method="get" action="/expenses">
+    <label>Категория
+      <select name="category">
+        <option value="">Все</option>
+        {{range .Categories}}
+        <option value="{{.ID}}" {{if eq .ID $.Filter.CategoryID}}selected{{end}}>{{.Name}}</option>
+        {{end}}
+      </select>
+    </label>
+    <label>С
+      <input type="date" name="from" value="{{.Filter.From}}">
+    </label>
+    <label>По
+      <input type="date" name="to" value="{{.Filter.To}}">
+    </label>
+    <button type="submit">Показать</button>
+    <a href="/expenses">Сбросить</a>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Список трат</h2>
+  {{if not .Expenses}}
+    {{if .HasFilter}}
+    <p class="muted">Нет трат по выбранным условиям.</p>
+    {{else}}
+    <p class="muted">Пока нет трат. Добавьте первую через форму выше.</p>
+    {{end}}
+  {{else}}
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Дата</th>
+        <th>Категория</th>
+        <th>Описание</th>
+        <th>Сумма</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Expenses}}
+      <tr>
+        <td>{{.Date.Format "02.01.2006"}}</td>
+        <td>{{.CategoryName}}</td>
+        <td>{{.Description}}</td>
+        <td>{{printf "%.2f" .Amount}} ₽</td>
+        <td>
+          <a href="/expenses/{{.ID}}/edit">Изменить</a>
+          <a href="/expenses/{{.ID}}/delete">Удалить</a>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  </div>
+  {{end}}
+</section>
+{{end}}
